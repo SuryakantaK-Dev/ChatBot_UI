@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wissen Chatbot - Live Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chat-bubble {
+            max-width: 24rem;
+        }
+        .document-highlight {
+            background-color: #10b981;
+            color: white;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+        .sidebar-item {
+            @apply flex items-center px-4 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-100 hover:text-gray-900 cursor-pointer transition-colors duration-200;
+        }
+        .sidebar-item.active {
+            @apply bg-blue-100 text-blue-700;
+        }
+        .message-animation {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .typing-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #6b7280;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-indicator:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white border-r border-gray-200 flex flex-col">
+            <!-- Header -->
+            <div class="p-4 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <div class="text-2xl font-bold text-gray-800">WISSEN</div>
+                        <div class="text-2xl font-bold text-blue-600">W</div>
+                    </div>
+                    <button class="p-1 rounded-md hover:bg-gray-100">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="p-4">
+                <div class="relative">
+                    <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input type="text" placeholder="Search" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+            </div>
+
+            <!-- Chat History -->
+            <div class="flex-1 overflow-y-auto">
+                <div class="px-4 py-2">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Chats</h3>
+                </div>
+                
+                <div class="space-y-1">
+                    <button class="sidebar-item active">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        <span>Client Engagement Overview</span>
+                    </button>
+                    <button class="sidebar-item">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        <span>Project Milestones</span>
+                    </button>
+                    <button class="sidebar-item">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        <span>Team Collab Insights</span>
+                    </button>
+                    <button class="sidebar-item">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        <span>Weekly Progress Summary</span>
+                    </button>
+                    <button class="sidebar-item">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        <span>Feedback and Adjustments Log</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- New Chat Button -->
+            <div class="p-4 border-t border-gray-200">
+                <button class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors duration-200 flex items-center justify-center space-x-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    <span>New Chat</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col">
+            <div class="flex-1 flex">
+                <!-- Chat Interface -->
+                <div class="flex-1 flex flex-col bg-white">
+                    <!-- Header -->
+                    <div class="flex items-center justify-between p-4 border-b border-gray-200">
+                        <h1 class="text-lg font-semibold text-gray-900">Client Engagement Overview</h1>
+                        <div class="flex items-center space-x-4">
+                            <button id="viewDocuments" class="text-blue-600 hover:text-blue-700 text-sm font-medium">View All Documents</button>
+                            <button class="p-1 rounded-md hover:bg-gray-100">
+                                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Chat Messages -->
+                    <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4">
+                        <!-- Welcome Message -->
+                        <div class="flex justify-center">
+                            <div class="text-center space-y-6">
+                                <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto">
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-medium text-gray-900 mb-2">Hi there, what can I help you with today?</h3>
+                                    <p class="text-gray-500 mb-6">Ask me anything about your documents or get started with a suggested question.</p>
+                                </div>
+                                
+                                <!-- Suggested Questions -->
+                                <div class="flex flex-wrap gap-2 justify-center">
+                                    <button onclick="sendMessage('What\'s the start date?')" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200 text-sm">What's the start date?</button>
+                                    <button onclick="sendMessage('Summarize the document')" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200 text-sm">Summarize the document</button>
+                                    <button onclick="sendMessage('Who all are the service providers?')" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200 text-sm">Who all are the service providers?</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Message Input -->
+                    <div class="border-t border-gray-200 p-4">
+                        <form id="messageForm" class="flex items-center space-x-2">
+                            <input id="messageInput" type="text" placeholder="Type your message here..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <button type="submit" class="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Document List (Hidden by default) -->
+                <div id="documentList" class="w-80 bg-white border-l border-gray-200 flex flex-col hidden">
+                    <!-- Header -->
+                    <div class="flex items-center justify-between p-4 border-b border-gray-200">
+                        <h2 class="text-lg font-semibold text-gray-900">All Documents</h2>
+                        <button onclick="toggleDocumentList()" class="p-1 rounded-md hover:bg-gray-100 transition-colors duration-200">
+                            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Document List -->
+                    <div class="flex-1 overflow-y-auto p-4">
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors duration-200">
+                                <div class="text-2xl">📄</div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-gray-900 truncate">US_TERMS_COND-0056.pdf</p>
+                                    <p class="text-xs text-gray-500">Document 1</p>
+                                </div>
+                                <button class="p-1 rounded-md hover:bg-gray-200 transition-colors duration-200" title="Download">
+                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors duration-200">
+                                <div class="text-2xl">📝</div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-gray-900 truncate">Surya_Resume (1) (1).docx</p>
+                                    <p class="text-xs text-gray-500">Document 2</p>
+                                </div>
+                                <button class="p-1 rounded-md hover:bg-gray-200 transition-colors duration-200" title="Download">
+                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors duration-200">
+                                <div class="text-2xl">📄</div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-gray-900 truncate">Annual-Report-for-the-Financial-Year-2023-2024.pdf</p>
+                                    <p class="text-xs text-gray-500">Document 3</p>
+                                </div>
+                                <button class="p-1 rounded-md hover:bg-gray-200 transition-colors duration-200" title="Download">
+                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="p-4 border-t border-gray-200">
+                        <p class="text-xs text-gray-500 text-center">3 documents available</p>
+                    </div>
+                </div>
+
+                <!-- Document Viewer (Hidden by default) -->
+                <div id="documentViewer" class="w-96 bg-white border-l border-gray-200 flex flex-col hidden">
+                    <!-- Header -->
+                    <div class="flex items-center justify-between p-4 border-b border-gray-200">
+                        <div class="flex-1">
+                            <h2 class="text-lg font-semibold text-gray-900">Document 1</h2>
+                            <p class="text-sm text-gray-500">US_TERMS_COND-0056.pdf</p>
+                        </div>
+                        <button onclick="closeDocumentViewer()" class="p-1 rounded-md hover:bg-gray-100 transition-colors duration-200">
+                            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Document Content -->
+                    <div class="flex-1 overflow-y-auto p-4">
+                        <div class="prose prose-sm max-w-none">
+                            <h3>GOOGLE MAPS PLATFORM RESELLER AGREEMENT</h3>
+                            <p>This Reseller Agreement (the "Agreement") is entered into as of 3rd December 2021 (the "Effective Date") by and between:</p>
+                            <p><strong>XYZ Pte Ltd</strong>, a company incorporated in Singapore with its registered office at 123 Business Street, Singapore 123456 ("Reseller")</p>
+                            <p>and</p>
+                            <p><strong>MediaAgility Pte. Ltd.</strong>, a company incorporated in Singapore with its registered office at 456 Tech Avenue, Singapore 654321 ("Google Partner")</p>
+                            <p>WHEREAS, Google Partner is authorized to resell Google Maps Platform services;</p>
+                            <p>AND WHEREAS, Reseller wishes to purchase Google Maps Platform services from Google Partner;</p>
+                            <p>NOW, THEREFORE, in consideration of the mutual promises contained herein, the parties agree as follows:</p>
+                            <h4>1. Services</h4>
+                            <p>1.1 Google Partner shall provide Reseller with access to Google Maps Platform services in accordance with the Google Maps Platform Terms of Service available at <a href="#" class="text-blue-600 underline">https://cloud.google.com/maps-platform/terms/</a>.</p>
+                            <p>1.2 Reseller shall use the services solely for its internal business purposes and shall not resell or redistribute the services to third parties without prior written consent from Google Partner.</p>
+                            <h4>2. Google Terms Incorporated</h4>
+                            <p>2.1 Definitions</p>
+                            <p>For the purposes of this Agreement, the following terms shall have the meanings set forth below:</p>
+                            <p>(a) "Google Maps Platform Terms of Service" means the terms available at <a href="#" class="text-blue-600 underline">https://cloud.google.com/maps-platform/terms/maps-controller-terms/</a></p>
+                            <p>(b) "Acceptable Use Policy" means the policy available at <a href="#" class="text-blue-600 underline">https://cloud.google.com/maps-platform/terms/aup/</a></p>
+                            <p>(c) "Service Specific Terms" means any additional terms applicable to specific Google Maps Platform services.</p>
+                            <p>2.2 Incorporation</p>
+                            <p>The Google Maps Platform Terms of Service, Acceptable Use Policy, and Service Specific Terms are hereby incorporated by reference into this Agreement and shall govern the use of the services.</p>
+                            <h4>3. Payment Terms</h4>
+                            <p>3.1 Reseller shall pay Google Partner for the services in accordance with the pricing schedule provided by Google Partner.</p>
+                            <p>3.2 All payments shall be due within 30 days of receipt of invoice.</p>
+                            <h4>4. Term and Termination</h4>
+                            <p>4.1 This Agreement shall commence on the Effective Date and continue for a period of one (1) year unless earlier terminated in accordance with this Section 4.</p>
+                            <p>4.2 Either party may terminate this Agreement upon 30 days written notice to the other party.</p>
+                            <p>4.3 This Agreement may be terminated immediately by either party if the other party breaches any material provision of this Agreement and fails to cure such breach within 15 days of receiving written notice thereof.</p>
+                            <h4>5. Confidentiality</h4>
+                            <p>5.1 Each party shall maintain the confidentiality of any proprietary or confidential information received from the other party.</p>
+                            <p>5.2 The obligations of confidentiality shall survive the termination of this Agreement for a period of three (3) years.</p>
+                            <h4>6. Limitation of Liability</h4>
+                            <p>6.1 In no event shall either party be liable for any indirect, incidental, special, consequential, or punitive damages.</p>
+                            <p>6.2 The total liability of either party under this Agreement shall not exceed the amount paid by Reseller to Google Partner in the 12 months preceding the claim.</p>
+                            <h4>7. Governing Law</h4>
+                            <p>7.1 This Agreement shall be governed by and construed in accordance with the laws of Singapore.</p>
+                            <p>7.2 Any disputes arising out of or in connection with this Agreement shall be resolved through binding arbitration in Singapore.</p>
+                            <p>IN WITNESS WHEREOF, the parties have executed this Agreement as of the Effective Date.</p>
+                            <p><strong>XYZ Pte Ltd</strong></p>
+                            <p>By: _________________________<br>
+                            Name: John Smith<br>
+                            Title: Chief Executive Officer<br>
+                            Date: 3rd December 2021</p>
+                            <p><strong>MediaAgility Pte. Ltd.</strong></p>
+                            <p>By: _________________________<br>
+                            Name: Jane Doe<br>
+                            Title: Managing Director<br>
+                            Date: 3rd December 2021</p>
+                        </div>
+                    </div>
+
+                    <!-- Footer Controls -->
+                    <div class="border-t border-gray-200 p-4">
+                        <div class="flex items-center justify-between">
+                            <!-- Pagination -->
+                            <div class="flex items-center space-x-2">
+                                <button class="p-1 rounded-md hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                    </svg>
+                                </button>
+                                <span class="text-sm text-gray-600">1 of 3</span>
+                                <button class="p-1 rounded-md hover:bg-gray-100">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex items-center space-x-2">
+                                <button class="p-1 rounded-md hover:bg-gray-100 transition-colors duration-200" title="Copy text">
+                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                    </svg>
+                                </button>
+                                <button class="p-1 rounded-md hover:bg-gray-100 transition-colors duration-200" title="Print">
+                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                                    </svg>
+                                </button>
+                                <button class="p-1 rounded-md hover:bg-gray-100 transition-colors duration-200" title="Search">
+                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chatHistory = [];
+        let isTyping = false;
+
+        // Toggle document list
+        function toggleDocumentList() {
+            const documentList = document.getElementById('documentList');
+            const documentViewer = document.getElementById('documentViewer');
+            
+            if (documentList.classList.contains('hidden')) {
+                documentList.classList.remove('hidden');
+                documentViewer.classList.add('hidden');
+            } else {
+                documentList.classList.add('hidden');
+            }
+        }
+
+        // Close document viewer
+        function closeDocumentViewer() {
+            document.getElementById('documentViewer').classList.add('hidden');
+        }
+
+        // Send message function
+        function sendMessage(message) {
+            if (!message.trim() || isTyping) return;
+
+            // Add user message
+            addMessage('human', message);
+            
+            // Simulate AI response
+            setTimeout(() => {
+                isTyping = true;
+                addTypingIndicator();
+                
+                setTimeout(() => {
+                    isTyping = false;
+                    removeTypingIndicator();
+                    
+                    // Simulate different responses based on message
+                    let response = '';
+                    let hasDocument = false;
+                    
+                    if (message.toLowerCase().includes('start date')) {
+                        response = 'The start date of this agreement is **3rd December 2021**.';
+                        hasDocument = true;
+                    } else if (message.toLowerCase().includes('summarize')) {
+                        response = 'This is a **Google Maps Platform Reseller Agreement** between XYZ Pte Ltd and MediaAgility Pte. Ltd. The agreement covers services, payment terms, confidentiality, and termination conditions.';
+                        hasDocument = true;
+                    } else if (message.toLowerCase().includes('service providers')) {
+                        response = 'The service providers mentioned in this agreement are:\n\n- **MediaAgility Pte. Ltd.** (Google Partner)\n- **Google Maps Platform** (Service Provider)';
+                        hasDocument = true;
+                    } else {
+                        response = 'I can help you with questions about the documents. Try asking about the start date, summarizing the document, or who the service providers are.';
+                    }
+                    
+                    addMessage('ai', response, hasDocument);
+                }, 2000);
+            }, 500);
+        }
+
+        // Add message to chat
+        function addMessage(type, content, hasDocument = false) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex ${type === 'human' ? 'justify-end' : 'justify-start'} message-animation`;
+            
+            const isUser = type === 'human';
+            const messageContent = `
+                <div class="flex items-start space-x-2 chat-bubble">
+                    ${!isUser ? '<div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg></div>' : ''}
+                    
+                    <div class="relative ${isUser ? 'order-2' : 'order-1'}">
+                        <div class="rounded-lg px-4 py-2 ${isUser ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-900'}">
+                            <div class="prose prose-sm max-w-none">
+                                ${content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}
+                            </div>
+                            
+                            ${hasDocument ? `
+                            <div class="mt-2 p-2 bg-blue-50 rounded border border-blue-200">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-2">
+                                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        </svg>
+                                        <span class="text-sm text-blue-700 font-medium">(ref doc US_TERMS_COND-0056.pdf)</span>
+                                    </div>
+                                    <button onclick="openDocumentViewer()" class="text-blue-600 hover:text-blue-700 text-xs underline">View Document</button>
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+                        
+                        ${!isUser && hasDocument ? '<div class="absolute -top-1 -right-1"><svg class="w-4 h-4 text-blue-600 fill-current" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg></div>' : ''}
+                    </div>
+                    
+                    ${isUser ? '<div class="w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg></div>' : ''}
+                </div>
+            `;
+            
+            messageDiv.innerHTML = messageContent;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Remove welcome message if it exists
+            const welcomeMessage = chatMessages.querySelector('.text-center');
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+        }
+
+        // Add typing indicator
+        function addTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'flex justify-start message-animation';
+            typingDiv.id = 'typing-indicator';
+            
+            typingDiv.innerHTML = `
+                <div class="flex items-start space-x-2">
+                    <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg px-4 py-2">
+                        <div class="flex space-x-1">
+                            <div class="typing-indicator"></div>
+                            <div class="typing-indicator"></div>
+                            <div class="typing-indicator"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Remove typing indicator
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        // Open document viewer
+        function openDocumentViewer() {
+            document.getElementById('documentList').classList.add('hidden');
+            document.getElementById('documentViewer').classList.remove('hidden');
+        }
+
+        // Event listeners
+        document.getElementById('viewDocuments').addEventListener('click', toggleDocumentList);
+        document.getElementById('messageForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (message) {
+                sendMessage(message);
+                input.value = '';
+            }
+        });
+
+        // Add some sample chat history
+        setTimeout(() => {
+            sendMessage('What\'s the start date?');
+        }, 1000);
+    </script>
+</body>
+</html>
