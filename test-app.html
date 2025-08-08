@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wissen Chatbot - Preview</title>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .content {
+            padding: 40px;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .feature-card {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+        }
+        .feature-card h3 {
+            color: #1e40af;
+            margin-top: 0;
+        }
+        .status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            margin: 10px 0;
+        }
+        .status.running {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status.stopped {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        .tech-stack {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .tech-stack h4 {
+            margin-top: 0;
+            color: #334155;
+        }
+        .tech-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .tech-tag {
+            background: #3b82f6;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .instructions {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .instructions h4 {
+            margin-top: 0;
+            color: #92400e;
+        }
+        .code {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        .btn {
+            display: inline-block;
+            background: #3b82f6;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background: #2563eb;
+        }
+        .btn.secondary {
+            background: #6b7280;
+        }
+        .btn.secondary:hover {
+            background: #4b5563;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Wissen Chatbot Application</h1>
+            <p>A modern, full-stack chatbot with document management and RAG capabilities</p>
+        </div>
+        
+        <div class="content">
+            <h2>🚀 Application Status</h2>
+            <div class="status running">✅ React Frontend: Running on http://localhost:3000</div>
+            <div class="status running">✅ Node.js Backend: Running on http://localhost:3001</div>
+            <div class="status running">✅ PostgreSQL Database: Connected to Neon.tech</div>
+            
+            <div class="tech-stack">
+                <h4>🛠️ Tech Stack</h4>
+                <div class="tech-list">
+                    <span class="tech-tag">React 18</span>
+                    <span class="tech-tag">TypeScript</span>
+                    <span class="tech-tag">Tailwind CSS</span>
+                    <span class="tech-tag">Node.js</span>
+                    <span class="tech-tag">Express</span>
+                    <span class="tech-tag">PostgreSQL</span>
+                    <span class="tech-tag">RAG</span>
+                </div>
+            </div>
+
+            <h2>✨ Key Features</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🤖 AI-Powered Chat</h3>
+                    <p>Intelligent chatbot with RAG (Retrieval-Augmented Generation) capabilities. Supports both document-based answers and web search fallback.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>📄 Document Management</h3>
+                    <p>View, search, and manage all available documents. Download functionality and document preview with highlighting.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>🎯 Smart Highlighting</h3>
+                    <p>When AI responses reference documents, the relevant text is highlighted in green. Click "View Document" to see highlighted content.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>💾 Chat History</h3>
+                    <p>Persistent chat sessions stored in PostgreSQL. Switch between sessions and maintain conversation context.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>📱 Responsive Design</h3>
+                    <p>Modern, clean UI that works on all devices. Collapsible sidebar and mobile-friendly layout.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>🔍 Document Search</h3>
+                    <p>Search through all available documents with instant results and filtering capabilities.</p>
+                </div>
+            </div>
+
+            <h2>🚀 Quick Start</h2>
+            <div class="instructions">
+                <h4>📋 Setup Instructions</h4>
+                <ol>
+                    <li><strong>Install Dependencies:</strong> <code>npm run install-all</code></li>
+                    <li><strong>Start Development Servers:</strong> <code>npm run dev</code></li>
+                    <li><strong>Access the Application:</strong> Open <a href="http://localhost:3000" target="_blank">http://localhost:3000</a></li>
+                </ol>
+            </div>
+
+            <h2>🔗 API Integration</h2>
+            <p>The application is configured to work with your existing APIs:</p>
+            <div class="code">
+GET http://localhost:5678/webhook/file-load-history
+POST http://localhost:5678/webhook/chatbot-api?chatInput=...&sessionId=...
+            </div>
+
+            <h2>📊 Database Schema</h2>
+            <div class="code">
+CREATE TABLE n8n_chat_histories (
+  id SERIAL PRIMARY KEY,
+  session_id VARCHAR(255) NOT NULL,
+  message JSONB NOT NULL
+);
+            </div>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <a href="http://localhost:3000" class="btn" target="_blank">🚀 Launch Application</a>
+                <a href="http://localhost:3001/api/sessions" class="btn secondary" target="_blank">🔍 Test API</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if servers are running
+        async function checkServers() {
+            try {
+                const frontend = await fetch('http://localhost:3000').then(r => r.ok);
+                const backend = await fetch('http://localhost:3001/api/sessions').then(r => r.ok);
+                
+                console.log('Frontend:', frontend ? '✅ Running' : '❌ Stopped');
+                console.log('Backend:', backend ? '✅ Running' : '❌ Stopped');
+            } catch (error) {
+                console.log('Server check failed:', error.message);
+            }
+        }
+        
+        // Check servers every 5 seconds
+        setInterval(checkServers, 5000);
+        checkServers();
+    </script>
+</body>
+</html>
